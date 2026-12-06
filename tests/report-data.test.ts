@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  canonicalMemberKey,
   computeDailyStats,
   getAllianceWeeksData,
   getCapitalWarData,
+  getMemberHistory,
 } from "../lib/report-data";
 
 describe("report-data", () => {
@@ -28,5 +30,13 @@ describe("report-data", () => {
     expect(stats).toHaveLength(data.days.length + 1);
     expect(stats[stats.length - 1]?.isWeekTotal).toBe(true);
     expect(stats[stats.length - 1]?.total).toBeGreaterThan(0);
+
+    // Verify Week 1, Week 2, Week 3 are all preserved and member history matches across weeks
+    expect(data.weeks.map((w) => w.id)).toEqual(["week1", "week2", "week3"]);
+    expect(canonicalMemberKey("S E M P A K")).toBe(canonicalMemberKey("SEMPAK"));
+    expect(canonicalMemberKey("Ch£f")).toBe(canonicalMemberKey("Chff"));
+    const hist = getMemberHistory(data, "issahall09");
+    expect(hist).toHaveLength(3);
+    expect(hist.every((h) => h.rank === 1 && (h.total ?? 0) > 0)).toBe(true);
   });
 });

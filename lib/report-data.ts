@@ -188,6 +188,67 @@ export function computeDailyStats(week: AllianceWeek, days: string[]): DailyStat
   return out;
 }
 
+const ALLIANCE_NAME_ALIASES: Record<string, string> = {
+  petitreve: "petitreve",
+  chff: "chef",
+  chef: "chef",
+  chf: "chef",
+  lazb: "lazb",
+  sempak: "sempak",
+  simba: "simba",
+  vecihikix: "vecihikix",
+  xquenazx: "xquenazx",
+  drifo: "drifi",
+  drifi: "drifi",
+  kilbil103: "killbill03",
+  killbil03: "killbill03",
+  killbill03: "killbill03",
+  pinkpearl: "pinkpearll",
+  pinkpearll: "pinkpearll",
+  ozayd: "ozayd",
+  hanibalhunter: "hanibalhunter",
+  warriorking: "warriorking",
+  zoxanxx: "zoxanxx",
+  sassy: "sassy",
+  sassyzzz: "sassy",
+};
+
+export function canonicalMemberKey(name: string): string {
+  const stripped = name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9\u4e00-\u9fff\u0600-\u06ff]+/g, "")
+    .toLowerCase();
+  return ALLIANCE_NAME_ALIASES[stripped] ?? stripped;
+}
+
+export interface MemberWeekHistoryPoint {
+  weekId: string;
+  weekLabel: string;
+  range: string;
+  rank: number | null;
+  total: number | null;
+  scores: number[] | null;
+}
+
+export function getMemberHistory(
+  payload: AllianceWeeksPayload,
+  memberName: string,
+): MemberWeekHistoryPoint[] {
+  const targetKey = canonicalMemberKey(memberName);
+  return payload.weeks.map((wk) => {
+    const hit = wk.rows.find((r) => canonicalMemberKey(r.name) === targetKey);
+    return {
+      weekId: wk.id,
+      weekLabel: wk.label,
+      range: wk.range,
+      rank: hit ? hit.rank : null,
+      total: hit ? hit.total : null,
+      scores: hit ? hit.scores : null,
+    };
+  });
+}
+
 export function formatScore(value: number): string {
   return new Intl.NumberFormat("en-US").format(Math.round(value));
 }

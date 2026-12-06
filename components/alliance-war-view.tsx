@@ -1,13 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BarChart3, Download, Radio, Search } from "lucide-react";
+import { BarChart3, Calendar, Download, History, Radio, Search } from "lucide-react";
 
 import {
+  canonicalMemberKey,
   computeDailyStats,
   formatCompactScore,
   formatScore,
   getAllianceWeeksData,
+  getMemberHistory,
 } from "@/lib/report-data";
 
 import { ReportBackgroundEffects, ReportFooter } from "./report-shell";
@@ -38,17 +40,67 @@ function heatStyle(rank: number): { bg: string; fg: string } {
 
 export function AllianceWarView() {
   const payload = useMemo(() => getAllianceWeeksData(), []);
-  const [weekIdx, setWeekIdx] = useState(payload.weeks.length - 1);
+  const latestIdx = payload.weeks.length - 1;
+  const [weekIdx, setWeekIdx] = useState(latestIdx);
+  const [compareIdx, setCompareIdx] = useState<number>(Math.max(0, latestIdx - 1));
   const [tableMode, setTableMode] = useState<"rank" | "score" | "both">("rank");
   const [query, setQuery] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("rank");
   const [sortDir, setSortDir] = useState<1 | -1>(1);
   const [pinned, setPinned] = useState<string[]>([]);
   const [expanded, setExpanded] = useState(false);
+  const [historyMember, setHistoryMember] = useState<string>(
+    payload.weeks[latestIdx]?.rows[0]?.name ?? "",
+  );
 
   const week = payload.weeks[weekIdx] ?? payload.weeks[0];
-  const prevWeek = weekIdx > 0 ? payload.weeks[weekIdx - 1] : null;
+  const compareWeek =
+    compareIdx >= 0 && compareIdx < payload.weeks.length && compareIdx !== weekIdx
+      ? payload.weeks[compareIdx]
+      : null;
   const days = payload.days;
+
+  // All weeks archive summary
+  const archiveSummary = useMemo(
+    () =>
+      payload.weeks.map((wk, idx) => {
+        const dayTotals = days.map((_, dIdx) =>
+          wk.rows.reduce((s, r) => s + (r.scores[dIdx] ?? 0), 0),
+        );
+        const total = wk.rows.reduce((s, r) => s + r.total, 0);
+        return {
+          idx,
+          id: wk.id,
+          label: wk.label,
+          range: wk.range,
+          captured: wk.captured,
+          members: wk.rows.length,
+          dayTotals,
+          total,
+          topScorer: wk.rows[0]?.name ?? "—",
+          topScore: wk.rows[0]?.total ?? 0,
+        };
+      }),
+    [payload.weeks, days],
+  );
+
+  // Deduplicated alphabetical member list across all historical weeks for lookup
+  const allMemberNames = useMemo(() => {
+    const map = new Map<string, string>();
+    // Prefer latest week's canonical display name
+    for (const wk of [...payload.weeks].reverse()) {
+      for (const r of wk.rows) {
+        const key = canonicalMemberKey(r.name);
+        if (!map.has(key)) map.set(key, r.name);
+      }
+    }
+    return Array.from(map.values()).sort((a, b) => a.localeCompare(b));
+  }, [payload.weeks]);
+
+  const memberHistory = useMemo(
+    () => (historyMember ? getMemberHistory(payload, historyMember) : []),
+    [payload, historyMember],
+  );
 
   const stats = useMemo(() => computeDailyStats(week, days), [week, days]);
   const weekStat = stats[stats.length - 1];
@@ -59,18 +111,18 @@ export function AllianceWarView() {
   );
   const topPlayer = week.rows[0];
 
-  const prevWeekTotal = useMemo(
-    () => (prevWeek ? prevWeek.rows.reduce((s, r) => s + r.total, 0) : null),
-    [prevWeek],
+  const compareWeekTotal = useMemo(
+    () => (compareWeek ? compareWeek.rows.reduce((s, r) => s + r.total, 0) : null),
+    [compareWeek],
   );
 
-  // Week-over-week movers
+  // Cross-week comparison using canonical member matching
   const wowChanges = useMemo(() => {
-    if (!prevWeek) return [];
-    const prevMap = new Map(prevWeek.rows.map((r) => [r.name, r]));
+    if (!compareWeek) return [];
+    const cmpMap = new Map(compareWeek.rows.map((r) => [canonicalMemberKey(r.name), r]));
     return week.rows
       .map((r) => {
-        const p = prevMap.get(r.name);
+        const p = cmpMap.get(canonicalMemberKey(r.name));
         if (!p) return null;
         return {
           name: r.name,
@@ -83,7 +135,7 @@ export function AllianceWarView() {
         };
       })
       .filter((x): x is NonNullable<typeof x> => x !== null);
-  }, [week, prevWeek]);
+  }, [week, compareWeek]);
 
   // Mon -> Sat movers within selected week
   const intraMovers = useMemo(() => {
@@ -135,6 +187,14 @@ export function AllianceWarView() {
     return list;
   }, [week, query, sortKey, sortDir, tableMode]);
 
+  const selectWeek = (idx: number) => {
+    setWeekIdx(idx);
+    setPinned([]);
+    if (compareIdx === idx) {
+      setCompareIdx(idx > 0 ? idx - 1 : -1);
+    }
+  };
+
   const toggleSort = (key: SortKey) => {
     if (sortKey === key) {
       setSortDir((d) => (d === 1 ? -1 : 1));
@@ -152,6 +212,7 @@ export function AllianceWarView() {
 
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH?.trim() || "";
   const maxDayTotal = Math.max(...dayStats.map((d) => d.total), 1);
+  const maxArchiveTotal = Math.max(...archiveSummary.map((a) => a.total), 1);
   const maxBumpRank = Math.max(
     12,
     ...bumpRows.flatMap((r) => r.ranks.map((rk) => rk || 1)),
@@ -173,8 +234,12 @@ export function AllianceWarView() {
                     Server 837
                   </span>
                   <span className="stamp stamp-gold">[L0LZ] Lazt of Uz</span>
+                  <span className="stamp">
+                    <History className="h-3 w-3" />
+                    {payload.weeks.length} Weeks Archived
+                  </span>
                   <span className="ml-auto hidden font-mono text-[9px] uppercase tracking-[0.18em] text-[#9c6a62] sm:inline">
-                    {week.label} · {week.range}
+                    Viewing: {week.label} · {week.range}
                   </span>
                 </div>
 
@@ -200,42 +265,45 @@ export function AllianceWarView() {
                     </div>
                     <div className="min-w-0">
                       <div className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#c08078]">
-                        Alliance Daily Score & Rank Dossier
+                        Alliance Daily Score & Historical Archive
                       </div>
                       <h1 className="hero-title-metal mt-1 font-decor text-[clamp(2.1rem,6.5vw,4.3rem)] uppercase leading-[0.9] tracking-[0.01em]">
                         ALLIANCE WAR REPORT
                       </h1>
                       <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ash">
-                        <span className="text-acid-300">{week.rows.length} members</span>
+                        <span className="text-acid-300">
+                          {week.label} ({week.range})
+                        </span>
                         <span className="text-blood-300">/</span>
-                        <span>Mon–Sat daily breakdown</span>
+                        <span>{week.rows.length} members</span>
                         <span className="text-blood-300">/</span>
                         <span>Captured {week.captured}</span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Week Switcher + Downloads */}
+                  {/* Downloads + Compare Selector */}
                   <div className="flex flex-wrap items-center gap-2">
-                    <div className="inline-flex overflow-hidden rounded-sm border border-line-strong bg-[#120b0a]">
-                      {payload.weeks.map((wk, idx) => (
-                        <button
-                          key={wk.id}
-                          type="button"
-                          onClick={() => {
-                            setWeekIdx(idx);
-                            setPinned([]);
-                          }}
-                          className={`border-r border-[#3a201d] px-3.5 py-2 font-display text-[11px] font-bold uppercase tracking-[0.12em] last:border-r-0 transition-colors ${
-                            idx === weekIdx
-                              ? "bg-gradient-to-b from-[#d0142f] to-[#8c0c1c] text-[#fff2e6]"
-                              : "text-ash hover:text-acid-300"
-                          }`}
-                        >
-                          {wk.label}
-                        </button>
-                      ))}
-                    </div>
+                    <label className="inline-flex items-center gap-1.5 rounded-sm border border-line-strong bg-[#120b0a] px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ash">
+                      Compare vs
+                      <select
+                        aria-label="Compare against past week"
+                        value={compareIdx}
+                        onChange={(e) => setCompareIdx(Number(e.target.value))}
+                        className="bg-transparent font-sans text-[11.5px] font-semibold text-acid-300 focus:outline-none"
+                      >
+                        <option value={-1} className="bg-[#120b0a] text-bone">
+                          None
+                        </option>
+                        {payload.weeks.map((wk, idx) =>
+                          idx === weekIdx ? null : (
+                            <option key={wk.id} value={idx} className="bg-[#120b0a] text-bone">
+                              {wk.label} ({wk.range})
+                            </option>
+                          ),
+                        )}
+                      </select>
+                    </label>
 
                     <a
                       href={`${basePath}/downloads/LastZ_Alliance_Daily_Scores.xlsx`}
@@ -243,41 +311,90 @@ export function AllianceWarView() {
                       className="inline-flex items-center gap-1.5 rounded-sm border border-line-strong bg-[#19100f] px-3 py-2 font-display text-[11px] font-semibold uppercase tracking-[0.1em] text-acid-300 transition-colors hover:border-acid"
                     >
                       <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                      Excel
+                      Excel (All Weeks)
                     </a>
                     <a
-                      href={`${basePath}/downloads/LastZ_Alliance_Daily_Scores.csv`}
+                      href={`${basePath}/downloads/LastZ_Alliance_${week.id}.csv`}
                       download
                       className="inline-flex items-center gap-1.5 rounded-sm border border-line-strong bg-[#19100f] px-3 py-2 font-display text-[11px] font-semibold uppercase tracking-[0.1em] text-ash transition-colors hover:border-acid hover:text-bone"
                     >
                       <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                      CSV
+                      CSV ({week.label})
                     </a>
                   </div>
                 </div>
 
+                {/* Prominent Past Weeks Archive Switcher Cards */}
+                <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                  {archiveSummary.map((wk) => {
+                    const active = wk.idx === weekIdx;
+                    const isLatest = wk.idx === latestIdx;
+                    return (
+                      <button
+                        key={wk.id}
+                        type="button"
+                        onClick={() => selectWeek(wk.idx)}
+                        className={`group flex flex-col justify-between border px-3.5 py-2.5 text-left transition-all ${
+                          active
+                            ? "border-acid bg-[linear-gradient(180deg,rgba(200,16,46,0.22),rgba(20,11,10,0.95))] shadow-[0_0_20px_rgba(242,169,0,0.12)]"
+                            : "border-line-strong bg-[#120b0a]/80 hover:border-blood hover:bg-[#1a0f0e]"
+                        }`}
+                      >
+                        <div className="flex w-full items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 font-display text-[13px] font-bold uppercase tracking-[0.1em] text-bone">
+                            <Calendar
+                              className={`h-3.5 w-3.5 ${active ? "text-acid-300" : "text-ash"}`}
+                              aria-hidden="true"
+                            />
+                            {wk.label}
+                          </span>
+                          <span
+                            className={`rounded-sm px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] ${
+                              active
+                                ? "bg-acid text-[#1a0d08] font-bold"
+                                : isLatest
+                                  ? "border border-blood/60 text-blood-300"
+                                  : "border border-line text-ash"
+                            }`}
+                          >
+                            {active ? "Viewing" : isLatest ? "Latest" : "Archive"}
+                          </span>
+                        </div>
+                        <div className="mt-1 font-mono text-[10px] text-ash">{wk.range}</div>
+                        <div className="mt-1.5 flex items-baseline justify-between font-mono text-[11px] tabular-nums">
+                          <span className={active ? "font-bold text-acid-300" : "text-zinc-300"}>
+                            {formatCompactScore(wk.total)} pts
+                          </span>
+                          <span className="text-[10px] text-zinc-500">{wk.members} members</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
                 {/* KPI Grid */}
-                <div className="mt-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
                   <div className="relative overflow-hidden border border-line-strong bg-[linear-gradient(180deg,#1d1211_0%,#130b0a_100%)] px-3.5 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,.04),0_10px_26px_rgba(0,0,0,.55)]">
                     <span className="absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-blood to-blood-600" />
                     <div className="font-sans text-[9px] font-bold uppercase tracking-[0.18em] text-[#c08078]">
-                      Alliance Weekly Total
+                      {week.label} Total
                     </div>
                     <div className="kpi-value mt-1.5 font-decor text-[28px] leading-none tabular-nums">
                       {formatCompactScore(weekStat.total)}
                     </div>
                     <div className="mt-1.5 text-[10px] text-[#8f776d] tabular-nums">
                       {formatScore(weekStat.total)} pts
-                      {prevWeekTotal !== null ? (
+                      {compareWeekTotal !== null && compareWeek ? (
                         <span
                           className={
-                            weekStat.total >= prevWeekTotal
+                            weekStat.total >= compareWeekTotal
                               ? " ml-1.5 text-[#5fd0a8]"
                               : " ml-1.5 text-[#ff6b6b]"
                           }
                         >
-                          ({weekStat.total >= prevWeekTotal ? "+" : ""}
-                          {(((weekStat.total - prevWeekTotal) / prevWeekTotal) * 100).toFixed(1)}%)
+                          ({weekStat.total >= compareWeekTotal ? "+" : ""}
+                          {(((weekStat.total - compareWeekTotal) / compareWeekTotal) * 100).toFixed(1)}% vs{" "}
+                          {compareWeek.label})
                         </span>
                       ) : null}
                     </div>
@@ -326,11 +443,197 @@ export function AllianceWarView() {
             </div>
           </section>
 
-          {/* Section 01: Daily Totals Bar Chart & Statistical Table */}
-          <section className="dossier-panel mt-7 p-5 sm:p-6">
+          {/* Section 01: Past Weeks Archive & Member History */}
+          <section id="archive" className="dossier-panel mt-7 p-5 sm:p-6">
             <SectionHeading
               index="01"
-              eyebrow="Daily Breakdown"
+              eyebrow="Historical Ledger"
+              title="Past Weeks Archive & Member History"
+              description="All archived weeks (Week 1 to latest) are preserved side-by-side. Switch any week above or inspect a single member's performance across every week."
+            />
+
+            {/* Multi-week summary table */}
+            <div className="mt-5 overflow-x-auto border border-line bg-[#0f0908]">
+              <table className="min-w-[780px] w-full border-collapse text-[12px] tabular-nums">
+                <thead className="bg-[#1b100f] text-[10px] uppercase tracking-[0.12em] text-[#c58f84]">
+                  <tr className="border-b-2 border-blood">
+                    <th className="px-3 py-2.5 text-left">Week</th>
+                    <th className="px-3 py-2.5 text-left">Date Range</th>
+                    <th className="px-2.5 py-2.5 text-right">Members</th>
+                    {days.map((d, i) => (
+                      <th key={d} className={`px-2 py-2.5 text-right ${i === 5 ? "text-acid-300" : ""}`}>
+                        {d}
+                      </th>
+                    ))}
+                    <th className="px-3 py-2.5 text-right">Total</th>
+                    <th className="px-3 py-2.5 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {archiveSummary.map((wk) => {
+                    const active = wk.idx === weekIdx;
+                    return (
+                      <tr
+                        key={wk.id}
+                        className={`border-b border-[#261715] transition-colors ${
+                          active
+                            ? "bg-acid/[0.08] shadow-[inset_3px_0_0_#f2a900]"
+                            : "odd:bg-white/[0.012] hover:bg-blood/10"
+                        }`}
+                      >
+                        <td className="px-3 py-2.5 font-display text-[12.5px] font-bold uppercase tracking-wide text-bone">
+                          {wk.label}
+                        </td>
+                        <td className="px-3 py-2.5 font-mono text-[11px] text-ash">{wk.range}</td>
+                        <td className="px-2.5 py-2.5 text-right font-mono text-zinc-300">{wk.members}</td>
+                        {wk.dayTotals.map((val, i) => (
+                          <td key={i} className="px-2 py-2.5 text-right font-mono text-[11.5px] text-zinc-300">
+                            {formatCompactScore(val)}
+                          </td>
+                        ))}
+                        <td className="px-3 py-2.5 text-right font-mono font-bold text-acid-300">
+                          {formatCompactScore(wk.total)}
+                        </td>
+                        <td className="px-3 py-2.5 text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => selectWeek(wk.idx)}
+                              disabled={active}
+                              className={`rounded-sm border px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em] ${
+                                active
+                                  ? "border-acid/60 bg-acid/15 text-acid-300"
+                                  : "border-line-strong bg-[#19100f] text-bone hover:border-acid hover:text-acid-300"
+                              }`}
+                            >
+                              {active ? "Active" : "View"}
+                            </button>
+                            <a
+                              href={`${basePath}/downloads/LastZ_Alliance_${wk.id}.csv`}
+                              download
+                              className="rounded-sm border border-line bg-[#140c0b] px-2 py-1 font-mono text-[10px] text-ash hover:border-acid hover:text-bone"
+                            >
+                              CSV
+                            </a>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Multi-week total trend + Member cross-week lookup */}
+            <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
+              <div className="dossier-card border border-line p-4 lg:col-span-5">
+                <div className="mb-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ash">
+                  Alliance Weekly Total Trend
+                </div>
+                <div className="space-y-3">
+                  {archiveSummary.map((wk) => {
+                    const pct = (wk.total / maxArchiveTotal) * 100;
+                    const active = wk.idx === weekIdx;
+                    return (
+                      <button
+                        key={wk.id}
+                        type="button"
+                        onClick={() => selectWeek(wk.idx)}
+                        className="block w-full text-left"
+                      >
+                        <div className="flex items-baseline justify-between text-[12px]">
+                          <span className={active ? "font-bold text-acid-300" : "text-bone"}>
+                            {wk.label}{" "}
+                            <span className="font-mono text-[10px] text-ash">({wk.range})</span>
+                          </span>
+                          <span className="font-mono text-[12px] font-semibold text-zinc-200 tabular-nums">
+                            {formatScore(wk.total)}
+                          </span>
+                        </div>
+                        <div className="mt-1.5 h-3 w-full overflow-hidden rounded-sm bg-[#1f1312]">
+                          <div
+                            className={`h-full transition-all ${
+                              active
+                                ? "bg-gradient-to-r from-blood via-blood-300 to-acid"
+                                : "bg-blood/70 hover:bg-blood"
+                            }`}
+                            style={{ width: `${Math.max(4, pct)}%` }}
+                          />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Member Cross-Week History */}
+              <div className="dossier-card border border-line p-4 lg:col-span-7">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ash">
+                    Member History Across All Weeks
+                  </div>
+                  <select
+                    aria-label="Select member to view historical scores"
+                    value={historyMember}
+                    onChange={(e) => setHistoryMember(e.target.value)}
+                    className="max-w-[240px] rounded-sm border border-line-strong bg-[#120b0a] px-2.5 py-1 text-[12px] text-bone focus:border-acid focus:outline-none"
+                  >
+                    {allMemberNames.map((nm) => (
+                      <option key={nm} value={nm}>
+                        {nm}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="mt-3 overflow-x-auto border border-line bg-[#0f0908]">
+                  <table className="w-full border-collapse text-[12px] tabular-nums">
+                    <thead className="bg-[#1b100f] text-[10px] uppercase tracking-[0.12em] text-[#c58f84]">
+                      <tr className="border-b border-blood">
+                        <th className="px-2.5 py-2 text-left">Week</th>
+                        <th className="px-2 py-2 text-right">Rank</th>
+                        {days.map((d) => (
+                          <th key={d} className="px-1.5 py-2 text-right">
+                            {d}
+                          </th>
+                        ))}
+                        <th className="px-2.5 py-2 text-right">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {memberHistory.map((pt) => (
+                        <tr key={pt.weekId} className="border-b border-[#261715] last:border-b-0">
+                          <td className="px-2.5 py-2 font-medium text-bone">
+                            {pt.weekLabel}
+                            <span className="ml-1.5 hidden font-mono text-[10px] text-ash sm:inline">
+                              {pt.range}
+                            </span>
+                          </td>
+                          <td className="px-2 py-2 text-right font-mono text-acid-300">
+                            {pt.rank !== null ? `#${pt.rank}` : "—"}
+                          </td>
+                          {days.map((_, i) => (
+                            <td key={i} className="px-1.5 py-2 text-right font-mono text-[11px] text-zinc-300">
+                              {pt.scores ? formatCompactScore(pt.scores[i] ?? 0) : "—"}
+                            </td>
+                          ))}
+                          <td className="px-2.5 py-2 text-right font-mono font-semibold text-bone">
+                            {pt.total !== null ? formatScore(pt.total) : "—"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Section 02: Daily Totals Bar Chart & Statistical Table */}
+          <section className="dossier-panel mt-7 p-5 sm:p-6">
+            <SectionHeading
+              index="02"
+              eyebrow={`${week.label} Breakdown`}
               title="Daily Totals & Distribution Stats"
               description="Saturday scores are derived as Weekly Total minus Monday–Friday sum because the in-game Saturday tab displays 'Settling'."
             />
@@ -426,12 +729,12 @@ export function AllianceWarView() {
             </div>
           </section>
 
-          {/* Section 02: Rank Trajectory Bump Chart */}
+          {/* Section 03: Rank Trajectory Bump Chart */}
           <section className="dossier-panel mt-7 p-5 sm:p-6">
             <SectionHeading
-              index="02"
+              index="03"
               eyebrow="Daily Rank Flow"
-              title="Rank Trajectory (Bump Chart)"
+              title={`Rank Trajectory (${week.label})`}
               description={
                 pinned.length > 0
                   ? `Showing ${bumpRows.length} pinned member(s) from the table below.`
@@ -452,22 +755,24 @@ export function AllianceWarView() {
 
             <div className="mt-4 overflow-x-auto border border-line bg-[#0f0908] p-3">
               <svg viewBox="0 0 880 310" className="h-auto min-w-[680px] w-full">
-                {/* Horizontal grid lines */}
-                {[1, Math.round(maxBumpRank * 0.25), Math.round(maxBumpRank * 0.5), Math.round(maxBumpRank * 0.75), maxBumpRank].map(
-                  (rk) => {
-                    const y = 26 + ((rk - 1) / Math.max(1, maxBumpRank - 1)) * 246;
-                    return (
-                      <g key={rk}>
-                        <line x1="54" y1={y} x2="730" y2={y} stroke="#2a1917" strokeWidth="1" />
-                        <text x="44" y={y + 4} textAnchor="end" fill="#8f776d" fontSize="10">
-                          #{rk}
-                        </text>
-                      </g>
-                    );
-                  },
-                )}
+                {[
+                  1,
+                  Math.round(maxBumpRank * 0.25),
+                  Math.round(maxBumpRank * 0.5),
+                  Math.round(maxBumpRank * 0.75),
+                  maxBumpRank,
+                ].map((rk) => {
+                  const y = 26 + ((rk - 1) / Math.max(1, maxBumpRank - 1)) * 246;
+                  return (
+                    <g key={rk}>
+                      <line x1="54" y1={y} x2="730" y2={y} stroke="#2a1917" strokeWidth="1" />
+                      <text x="44" y={y + 4} textAnchor="end" fill="#8f776d" fontSize="10">
+                        #{rk}
+                      </text>
+                    </g>
+                  );
+                })}
 
-                {/* Day labels */}
                 {days.map((d, i) => {
                   const x = 68 + (i / (days.length - 1)) * 645;
                   return (
@@ -487,7 +792,6 @@ export function AllianceWarView() {
                   );
                 })}
 
-                {/* Member trajectories */}
                 {bumpRows.map((r) => {
                   const color = colorMap.get(r.name) ?? "#ffcf5c";
                   const pts = days.map((_, i) => {
@@ -506,13 +810,7 @@ export function AllianceWarView() {
                       {pts.map((p, idx) => (
                         <circle key={idx} cx={p.x} cy={p.y} r="3.4" fill={color} stroke="#0a0606" strokeWidth="1" />
                       ))}
-                      <text
-                        x={last.x + 10}
-                        y={last.y + 3.5}
-                        fill={color}
-                        fontSize="10.5"
-                        fontWeight="600"
-                      >
+                      <text x={last.x + 10} y={last.y + 3.5} fill={color} fontSize="10.5" fontWeight="600">
                         #{r.rank} {r.name}
                       </text>
                     </g>
@@ -522,13 +820,17 @@ export function AllianceWarView() {
             </div>
           </section>
 
-          {/* Section 03: Movers + Week-over-Week */}
+          {/* Section 04: Movers + Cross-Week Comparison */}
           <section className="dossier-panel mt-7 p-5 sm:p-6">
             <SectionHeading
-              index="03"
+              index="04"
               eyebrow="Momentum"
-              title={prevWeek ? `Movers & ${prevWeek.label} → ${week.label} Comparison` : "Biggest Movers (Mon → Sat)"}
-              description="Rank climbers and fallers within the week, alongside week-over-week gainers when comparing weeks."
+              title={
+                compareWeek
+                  ? `Movers & ${compareWeek.label} → ${week.label} Comparison`
+                  : `Biggest Movers (${week.label})`
+              }
+              description="Rank climbers and fallers within the week, alongside head-to-head comparison against any selected past week."
             />
 
             <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -569,11 +871,11 @@ export function AllianceWarView() {
               </div>
             </div>
 
-            {wowChanges.length > 0 ? (
+            {compareWeek && wowChanges.length > 0 ? (
               <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
                 <div className="dossier-card border border-line p-4">
                   <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-acid-300">
-                    Biggest Score Gains ({prevWeek?.label} → {week.label})
+                    Biggest Score Gains ({compareWeek.label} → {week.label})
                   </h3>
                   <div className="mt-2 divide-y divide-[#261715]">
                     {wowChanges
@@ -584,7 +886,8 @@ export function AllianceWarView() {
                         <div key={c.name} className="flex items-center justify-between py-2 text-[13px]">
                           <span className="font-medium text-bone">{c.name}</span>
                           <span className="font-mono text-[12px] font-bold text-[#5fd0a8] tabular-nums">
-                            +{formatCompactScore(c.deltaTotal)} (#{c.prevRank}→#{c.rank})
+                            {c.deltaTotal >= 0 ? "+" : ""}
+                            {formatCompactScore(c.deltaTotal)} (#{c.prevRank}→#{c.rank})
                           </span>
                         </div>
                       ))}
@@ -593,7 +896,7 @@ export function AllianceWarView() {
 
                 <div className="dossier-card border border-line p-4">
                   <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-acid-300">
-                    Biggest Rank Jumps ({prevWeek?.label} → {week.label})
+                    Biggest Rank Jumps ({compareWeek.label} → {week.label})
                   </h3>
                   <div className="mt-2 divide-y divide-[#261715]">
                     {wowChanges
@@ -614,13 +917,13 @@ export function AllianceWarView() {
             ) : null}
           </section>
 
-          {/* Section 04: Full 98-member Pivot Table */}
+          {/* Section 05: Full Roster Pivot Table */}
           <section className="dossier-panel mt-7 p-5 sm:p-6">
             <SectionHeading
-              index="04"
+              index="05"
               eyebrow="Full Roster"
-              title={`Member Rank & Score Pivot (${week.rows.length})`}
-              description="Click column headers to sort; click any row to pin/unpin the member on the Bump Chart above."
+              title={`${week.label} Member Rank & Score Pivot (${week.rows.length})`}
+              description="Click column headers to sort; click any row to pin on the Bump Chart and load that member's multi-week history in Section 01."
             />
 
             <div className="mt-4 flex flex-wrap items-center gap-2.5">
@@ -723,7 +1026,10 @@ export function AllianceWarView() {
                     return (
                       <tr
                         key={r.name}
-                        onClick={() => togglePin(r.name)}
+                        onClick={() => {
+                          togglePin(r.name);
+                          setHistoryMember(r.name);
+                        }}
                         className={`cursor-pointer border-b border-[#261715] transition-colors hover:bg-blood/15 ${
                           isPinned
                             ? "bg-blood/15 shadow-[inset_3px_0_0_#f2a900]"
