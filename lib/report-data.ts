@@ -1,0 +1,201 @@
+import allianceWeeksRaw from "./data/alliance-weeks.json";
+import capitalWarPrevRaw from "./data/capital-war-prev.json";
+import capitalWarRaw from "./data/capital-war.json";
+
+export interface CapitalWarRow {
+  rank: number;
+  name: string;
+  server: string;
+  alliance: string;
+  score: number;
+  frame?: string;
+}
+
+export interface CapitalWarComparison {
+  name: string;
+  server: string;
+  alliance: string;
+  rank: number;
+  prevRank: number;
+  score: number;
+  prevScore: number;
+  deltaScore: number;
+  deltaRank: number;
+}
+
+export interface AllianceGroup {
+  alliance: string;
+  members: CapitalWarRow[];
+  totalScore: number;
+}
+
+export interface AllianceWeekRow {
+  name: string;
+  rank: number;
+  total: number;
+  scores: number[];
+  ranks: number[];
+}
+
+export interface AllianceWeek {
+  id: string;
+  label: string;
+  range: string;
+  captured: string;
+  rows: AllianceWeekRow[];
+}
+
+export interface AllianceWeeksPayload {
+  generated: string;
+  days: string[];
+  weeks: AllianceWeek[];
+}
+
+export interface DailyStat {
+  label: string;
+  total: number;
+  mean: number;
+  median: number;
+  stdDev: number;
+  min: number;
+  max: number;
+  active: number;
+  medianRatio: number;
+  isWeekTotal?: boolean;
+}
+
+function normName(name: string): string {
+  return name.normalize("NFKC").trim().replace(/\s+/g, "").toLowerCase();
+}
+
+export function getCapitalWarData(focusServer = "837") {
+  const rows: CapitalWarRow[] = (capitalWarRaw as CapitalWarRow[])
+    .slice()
+    .sort((a, b) => a.rank - b.rank);
+  const prevRows: CapitalWarRow[] = (capitalWarPrevRaw as CapitalWarRow[])
+    .slice()
+    .sort((a, b) => a.rank - b.rank);
+
+  const prevExact = new Map<string, CapitalWarRow>();
+  const prevNorm = new Map<string, CapitalWarRow>();
+  for (const row of prevRows) {
+    prevExact.set(row.name, row);
+    prevNorm.set(normName(row.name), row);
+  }
+
+  const findPrev = (name: string): CapitalWarRow | undefined =>
+    prevExact.get(name) ?? prevNorm.get(normName(name));
+
+  const focusRows = rows.filter((r) => r.server === focusServer);
+  const groupMap = new Map<string, CapitalWarRow[]>();
+  for (const r of focusRows) {
+    const list = groupMap.get(r.alliance) ?? [];
+    list.push(r);
+    groupMap.set(r.alliance, list);
+  }
+
+  const alliances: AllianceGroup[] = Array.from(groupMap.entries())
+    .map(([alliance, members]) => ({
+      alliance,
+      members,
+      totalScore: members.reduce((sum, m) => sum + m.score, 0),
+    }))
+    .sort((a, b) => b.totalScore - a.totalScore);
+
+  const comparisons: CapitalWarComparison[] = [];
+  const prevByRank = new Map<number, CapitalWarRow>();
+  for (const r of rows) {
+    const p = findPrev(r.name);
+    if (p) {
+      prevByRank.set(r.rank, p);
+      comparisons.push({
+        name: r.name,
+        server: r.server,
+        alliance: r.alliance,
+        rank: r.rank,
+        prevRank: p.rank,
+        score: r.score,
+        prevScore: p.score,
+        deltaScore: r.score - p.score,
+        deltaRank: p.rank - r.rank,
+      });
+    }
+  }
+  comparisons.sort((a, b) => b.deltaScore - a.deltaScore);
+
+  const servers = Array.from(new Set(rows.map((r) => r.server))).sort();
+
+  return {
+    focusServer,
+    servers,
+    rows,
+    focusRows,
+    alliances,
+    comparisons,
+    prevByRank,
+  };
+}
+
+export function getAllianceWeeksData(): AllianceWeeksPayload {
+  return allianceWeeksRaw as AllianceWeeksPayload;
+}
+
+export function computeDailyStats(week: AllianceWeek, days: string[]): DailyStat[] {
+  const calc = (label: string, values: number[], isWeekTotal = false): DailyStat => {
+    const n = values.length || 1;
+    const total = values.reduce((s, v) => s + v, 0);
+    const mean = total / n;
+    const sorted = values.slice().sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    const median =
+      sorted.length === 0
+        ? 0
+        : sorted.length % 2 === 1
+          ? sorted[mid]
+          : (sorted[mid - 1] + sorted[mid]) / 2;
+    const variance = values.reduce((s, v) => s + (v - mean) ** 2, 0) / n;
+    const stdDev = Math.sqrt(variance);
+    const min = sorted[0] ?? 0;
+    const max = sorted[sorted.length - 1] ?? 0;
+    const active = values.filter((v) => v > 0).length;
+    return {
+      label,
+      total,
+      mean,
+      median,
+      stdDev,
+      min,
+      max,
+      active,
+      medianRatio: mean > 0 ? median / mean : 0,
+      isWeekTotal,
+    };
+  };
+
+  const out: DailyStat[] = days.map((day, idx) =>
+    calc(
+      idx === 5 ? `${day} (est.)` : day,
+      week.rows.map((r) => r.scores[idx] ?? 0),
+    ),
+  );
+  out.push(
+    calc(
+      "Week Total",
+      week.rows.map((r) => r.total),
+      true,
+    ),
+  );
+  return out;
+}
+
+export function formatScore(value: number): string {
+  return new Intl.NumberFormat("en-US").format(Math.round(value));
+}
+
+export function formatCompactScore(value: number): string {
+  const abs = Math.abs(value);
+  if (abs >= 1_000_000_000) return `${(value / 1_000_000_000).toFixed(2)}B`;
+  if (abs >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
+  if (abs >= 1_000) return `${(value / 1_000).toFixed(0)}K`;
+  return String(Math.round(value));
+}

@@ -1,0 +1,802 @@
+[
+ {
+  "rank": 1,
+  "name": "Whidden",
+  "server": "839",
+  "alliance": "NFNC",
+  "score": 15608694,
+  "frame": "cw_00.png"
+ },
+ {
+  "rank": 2,
+  "name": "EagleOne",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 14382938,
+  "frame": "cw_00.png"
+ },
+ {
+  "rank": 3,
+  "name": "Thornana",
+  "server": "839",
+  "alliance": "NFNC",
+  "score": 11527462,
+  "frame": "cw_00.png"
+ },
+ {
+  "rank": 4,
+  "name": "kaposs",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 9435248,
+  "frame": "cw_00.png"
+ },
+ {
+  "rank": 5,
+  "name": "issahall09",
+  "server": "837",
+  "alliance": "L0LZ",
+  "score": 8953287,
+  "frame": "cw_00.png"
+ },
+ {
+  "rank": 6,
+  "name": "Tapgodawgs",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 8322634,
+  "frame": "cw_01.png"
+ },
+ {
+  "rank": 7,
+  "name": "ZaddyisHUNGRY",
+  "server": "839",
+  "alliance": "Sxxi",
+  "score": 7667668,
+  "frame": "cw_01.png"
+ },
+ {
+  "rank": 8,
+  "name": "Cabooze",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 7347991,
+  "frame": "cw_01.png"
+ },
+ {
+  "rank": 9,
+  "name": "unknown021",
+  "server": "839",
+  "alliance": "St2G",
+  "score": 7320855,
+  "frame": "cw_01.png"
+ },
+ {
+  "rank": 10,
+  "name": "MrNoodlell",
+  "server": "839",
+  "alliance": "NFNC",
+  "score": 6969066,
+  "frame": "cw_01.png"
+ },
+ {
+  "rank": 11,
+  "name": "AppleCrocs",
+  "server": "839",
+  "alliance": "NFNC",
+  "score": 6336205,
+  "frame": "cw_01.png"
+ },
+ {
+  "rank": 12,
+  "name": "Pablo001",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 5992710,
+  "frame": "manual"
+ },
+ {
+  "rank": 13,
+  "name": "Uri",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 5901580,
+  "frame": "manual"
+ },
+ {
+  "rank": 14,
+  "name": "NZBZ",
+  "server": "839",
+  "alliance": "NFNC",
+  "score": 5863728,
+  "frame": "cw_02.png"
+ },
+ {
+  "rank": 15,
+  "name": "Nox",
+  "server": "837",
+  "alliance": "d00m",
+  "score": 5717713,
+  "frame": "cw_02.png"
+ },
+ {
+  "rank": 16,
+  "name": "SHADOW",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 5668981,
+  "frame": "cw_02.png"
+ },
+ {
+  "rank": 17,
+  "name": "XS-Spencer",
+  "server": "839",
+  "alliance": "Sxxi",
+  "score": 5667691,
+  "frame": "cw_02.png"
+ },
+ {
+  "rank": 18,
+  "name": "POELETEO",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 5641314,
+  "frame": "cw_03.png"
+ },
+ {
+  "rank": 19,
+  "name": "HeavilyWeeded",
+  "server": "839",
+  "alliance": "NFNC",
+  "score": 5419150,
+  "frame": "cw_03.png"
+ },
+ {
+  "rank": 20,
+  "name": "Pxi",
+  "server": "837",
+  "alliance": "L0LZ",
+  "score": 5288194,
+  "frame": "manual"
+ },
+ {
+  "rank": 21,
+  "name": "Rogul01",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 5188933,
+  "frame": "cw_03.png"
+ },
+ {
+  "rank": 22,
+  "name": "KOLATHEOS",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 5176677,
+  "frame": "cw_03.png"
+ },
+ {
+  "rank": 23,
+  "name": "DRAGOW",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 4974064,
+  "frame": "cw_03.png"
+ },
+ {
+  "rank": 24,
+  "name": "XCIESLAQX",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 4789336,
+  "frame": "cw_04.png"
+ },
+ {
+  "rank": 25,
+  "name": "●Marius",
+  "server": "839",
+  "alliance": "St2G",
+  "score": 4693738,
+  "frame": "cw_04.png"
+ },
+ {
+  "rank": 26,
+  "name": "BluedragoN",
+  "server": "839",
+  "alliance": "RVA2",
+  "score": 4602342,
+  "frame": "cw_04.png"
+ },
+ {
+  "rank": 27,
+  "name": "TiNkleByFloWeR",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 4558925,
+  "frame": "cw_04.png"
+ },
+ {
+  "rank": 28,
+  "name": "Lord of Asgard2",
+  "server": "839",
+  "alliance": "St2G",
+  "score": 4543183,
+  "frame": "cw_04.png"
+ },
+ {
+  "rank": 29,
+  "name": "BadB CoCo",
+  "server": "839",
+  "alliance": "NFNC",
+  "score": 4523775,
+  "frame": "cw_04.png"
+ },
+ {
+  "rank": 30,
+  "name": "Zoniu6351",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 4463362,
+  "frame": "cw_04.png"
+ },
+ {
+  "rank": 31,
+  "name": "BojanSwe84",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 4367943,
+  "frame": "cw_05.png"
+ },
+ {
+  "rank": 32,
+  "name": "Martikus I",
+  "server": "837",
+  "alliance": "d00m",
+  "score": 4217340,
+  "frame": "cw_05.png"
+ },
+ {
+  "rank": 33,
+  "name": "DjaRum SuPer",
+  "server": "837",
+  "alliance": "RECH",
+  "score": 4060010,
+  "frame": "cw_05.png"
+ },
+ {
+  "rank": 34,
+  "name": "Kayse",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 4056894,
+  "frame": "cw_05.png"
+ },
+ {
+  "rank": 35,
+  "name": "Killshot28",
+  "server": "837",
+  "alliance": "L0LZ",
+  "score": 4041560,
+  "frame": "cw_05.png"
+ },
+ {
+  "rank": 36,
+  "name": "Oo scott oo",
+  "server": "839",
+  "alliance": "NFNC",
+  "score": 3998528,
+  "frame": "cw_05.png"
+ },
+ {
+  "rank": 37,
+  "name": "Katfish18",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 3962069,
+  "frame": "cw_06.png"
+ },
+ {
+  "rank": 38,
+  "name": "Emilos01",
+  "server": "839",
+  "alliance": "NFNC",
+  "score": 3933590,
+  "frame": "cw_06.png"
+ },
+ {
+  "rank": 39,
+  "name": "sliverr",
+  "server": "837",
+  "alliance": "L0LZ",
+  "score": 3920270,
+  "frame": "cw_06.png"
+ },
+ {
+  "rank": 40,
+  "name": "Freya6",
+  "server": "837",
+  "alliance": "d00m",
+  "score": 3906371,
+  "frame": "cw_06.png"
+ },
+ {
+  "rank": 41,
+  "name": "FlowerWishes",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 3785676,
+  "frame": "cw_06.png"
+ },
+ {
+  "rank": 42,
+  "name": "Daddy Duke",
+  "server": "839",
+  "alliance": "Sxxi",
+  "score": 3765601,
+  "frame": "cw_06.png"
+ },
+ {
+  "rank": 43,
+  "name": "Miss Groves",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 3727873,
+  "frame": "cw_07.png"
+ },
+ {
+  "rank": 44,
+  "name": "幸存者名称",
+  "server": "839",
+  "alliance": "NFNC",
+  "score": 3723405,
+  "frame": "cw_08.png"
+ },
+ {
+  "rank": 45,
+  "name": "Kopdes",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 3533530,
+  "frame": "cw_07.png"
+ },
+ {
+  "rank": 46,
+  "name": "DOlIo",
+  "server": "839",
+  "alliance": "NFNC",
+  "score": 3524858,
+  "frame": "cw_07.png"
+ },
+ {
+  "rank": 47,
+  "name": "Big Kong",
+  "server": "839",
+  "alliance": "ODEF",
+  "score": 3521891,
+  "frame": "cw_07.png"
+ },
+ {
+  "rank": 48,
+  "name": "Grim Ragnar",
+  "server": "839",
+  "alliance": "NFNC",
+  "score": 3516649,
+  "frame": "cw_07.png"
+ },
+ {
+  "rank": 49,
+  "name": "Mara01KZ",
+  "server": "837",
+  "alliance": "RECH",
+  "score": 3499447,
+  "frame": "cw_07.png"
+ },
+ {
+  "rank": 50,
+  "name": "ZKillanator",
+  "server": "839",
+  "alliance": "St2G",
+  "score": 3462086,
+  "frame": "cw_09.png"
+ },
+ {
+  "rank": 51,
+  "name": "天佑2014",
+  "server": "839",
+  "alliance": "St2G",
+  "score": 3453454,
+  "frame": "cw_08.png"
+ },
+ {
+  "rank": 52,
+  "name": "Tha Stu Dawg",
+  "server": "839",
+  "alliance": "Sxxi",
+  "score": 3332095,
+  "frame": "cw_08.png"
+ },
+ {
+  "rank": 53,
+  "name": "CROWN-PLUS",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 3322423,
+  "frame": "cw_08.png"
+ },
+ {
+  "rank": 54,
+  "name": "K4N",
+  "server": "839",
+  "alliance": "NFNC",
+  "score": 3295004,
+  "frame": "cw_08.png"
+ },
+ {
+  "rank": 55,
+  "name": "Tellus",
+  "server": "837",
+  "alliance": "CUBS",
+  "score": 3289769,
+  "frame": "cw_08.png"
+ },
+ {
+  "rank": 56,
+  "name": "Prince-1",
+  "server": "837",
+  "alliance": "d00m",
+  "score": 3254356,
+  "frame": "cw_10.png"
+ },
+ {
+  "rank": 57,
+  "name": "iCU4U",
+  "server": "837",
+  "alliance": "Gty",
+  "score": 3233576,
+  "frame": "cw_10.png"
+ },
+ {
+  "rank": 58,
+  "name": "mr Peps",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 3187479,
+  "frame": "cw_09.png"
+ },
+ {
+  "rank": 59,
+  "name": "Babiciu90",
+  "server": "839",
+  "alliance": "St2G",
+  "score": 3182694,
+  "frame": "cw_09.png"
+ },
+ {
+  "rank": 60,
+  "name": "Mmonkey D Lufy",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 3136244,
+  "frame": "cw_09.png"
+ },
+ {
+  "rank": 61,
+  "name": "Bastet62",
+  "server": "837",
+  "alliance": "VOiD",
+  "score": 3132876,
+  "frame": "cw_09.png"
+ },
+ {
+  "rank": 62,
+  "name": "NinjaVanish",
+  "server": "839",
+  "alliance": "St2G",
+  "score": 3123644,
+  "frame": "cw_09.png"
+ },
+ {
+  "rank": 63,
+  "name": "xXxxxXx",
+  "server": "837",
+  "alliance": "d00m",
+  "score": 3092414,
+  "frame": "cw_11.png"
+ },
+ {
+  "rank": 64,
+  "name": "Chitastic One",
+  "server": "839",
+  "alliance": "NFNC",
+  "score": 3053508,
+  "frame": "cw_10.png"
+ },
+ {
+  "rank": 65,
+  "name": "Vooah",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 3049953,
+  "frame": "cw_10.png"
+ },
+ {
+  "rank": 66,
+  "name": "Jeffjacko18",
+  "server": "837",
+  "alliance": "d00m",
+  "score": 3042615,
+  "frame": "cw_10.png"
+ },
+ {
+  "rank": 67,
+  "name": "NyXEclipse",
+  "server": "839",
+  "alliance": "St2G",
+  "score": 3034541,
+  "frame": "cw_10.png"
+ },
+ {
+  "rank": 68,
+  "name": "HAVOC",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 3030362,
+  "frame": "cw_10.png"
+ },
+ {
+  "rank": 69,
+  "name": "EErikx",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 3025780,
+  "frame": "cw_12.png"
+ },
+ {
+  "rank": 70,
+  "name": "Snow queen",
+  "server": "839",
+  "alliance": "NFNC",
+  "score": 3025093,
+  "frame": "cw_11.png"
+ },
+ {
+  "rank": 71,
+  "name": "Ch£f",
+  "server": "837",
+  "alliance": "L0LZ",
+  "score": 2967703,
+  "frame": "cw_11.png"
+ },
+ {
+  "rank": 72,
+  "name": "StokesEagles",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 2944802,
+  "frame": "cw_11.png"
+ },
+ {
+  "rank": 73,
+  "name": "LE08888",
+  "server": "839",
+  "alliance": "TRKM",
+  "score": 2941569,
+  "frame": "cw_11.png"
+ },
+ {
+  "rank": 74,
+  "name": "Rozalinda",
+  "server": "839",
+  "alliance": "TRKM",
+  "score": 2933179,
+  "frame": "cw_11.png"
+ },
+ {
+  "rank": 75,
+  "name": "oTc",
+  "server": "839",
+  "alliance": "Sxxi",
+  "score": 2923674,
+  "frame": "cw_13.png"
+ },
+ {
+  "rank": 76,
+  "name": "No Mercy ts",
+  "server": "839",
+  "alliance": "St2G",
+  "score": 2912290,
+  "frame": "cw_12.png"
+ },
+ {
+  "rank": 77,
+  "name": "KillemA113",
+  "server": "839",
+  "alliance": "St2G",
+  "score": 2905713,
+  "frame": "cw_12.png"
+ },
+ {
+  "rank": 78,
+  "name": "Petit Rêve",
+  "server": "837",
+  "alliance": "L0LZ",
+  "score": 2903815,
+  "frame": "cw_12.png"
+ },
+ {
+  "rank": 79,
+  "name": "Vlka Fenryka",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 2878260,
+  "frame": "cw_12.png"
+ },
+ {
+  "rank": 80,
+  "name": "CAUDILLO Z",
+  "server": "837",
+  "alliance": "RECH",
+  "score": 2877357,
+  "frame": "cw_12.png"
+ },
+ {
+  "rank": 81,
+  "name": "4xs0",
+  "server": "839",
+  "alliance": "St2G",
+  "score": 2873115,
+  "frame": "cw_14.png"
+ },
+ {
+  "rank": 82,
+  "name": "DUREXXW",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 2844747,
+  "frame": "cw_13.png"
+ },
+ {
+  "rank": 83,
+  "name": "BigPieDec",
+  "server": "839",
+  "alliance": "RVA2",
+  "score": 2829585,
+  "frame": "cw_13.png"
+ },
+ {
+  "rank": 84,
+  "name": "climigrante",
+  "server": "837",
+  "alliance": "VOiD",
+  "score": 2815515,
+  "frame": "cw_13.png"
+ },
+ {
+  "rank": 85,
+  "name": "PickleDalf",
+  "server": "839",
+  "alliance": "NFNC",
+  "score": 2805788,
+  "frame": "cw_13.png"
+ },
+ {
+  "rank": 86,
+  "name": "OrsoGatto",
+  "server": "839",
+  "alliance": "Sxxi",
+  "score": 2795917,
+  "frame": "cw_13.png"
+ },
+ {
+  "rank": 87,
+  "name": "Wilf-Kel",
+  "server": "837",
+  "alliance": "RECH",
+  "score": 2794205,
+  "frame": "cw_15.png"
+ },
+ {
+  "rank": 88,
+  "name": "ATXCzar",
+  "server": "839",
+  "alliance": "Gnat",
+  "score": 2793732,
+  "frame": "cw_14.png"
+ },
+ {
+  "rank": 89,
+  "name": "Moren09b",
+  "server": "839",
+  "alliance": "St2G",
+  "score": 2777866,
+  "frame": "cw_14.png"
+ },
+ {
+  "rank": 90,
+  "name": "ItsWaxboy",
+  "server": "837",
+  "alliance": "CUBS",
+  "score": 2767014,
+  "frame": "cw_14.png"
+ },
+ {
+  "rank": 91,
+  "name": "Blađe",
+  "server": "837",
+  "alliance": "RECH",
+  "score": 2759347,
+  "frame": "cw_14.png"
+ },
+ {
+  "rank": 92,
+  "name": "Oppantek",
+  "server": "839",
+  "alliance": "RVA2",
+  "score": 2752561,
+  "frame": "cw_14.png"
+ },
+ {
+  "rank": 93,
+  "name": "1stALPHA",
+  "server": "837",
+  "alliance": "L0LZ",
+  "score": 2747095,
+  "frame": "cw_16.png"
+ },
+ {
+  "rank": 94,
+  "name": "Xakk",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 2681999,
+  "frame": "manual"
+ },
+ {
+  "rank": 95,
+  "name": "Haji66",
+  "server": "839",
+  "alliance": "St2G",
+  "score": 2658862,
+  "frame": "cw_15.png"
+ },
+ {
+  "rank": 96,
+  "name": "Daggar",
+  "server": "839",
+  "alliance": "Sxxi",
+  "score": 2653425,
+  "frame": "cw_15.png"
+ },
+ {
+  "rank": 97,
+  "name": "The Dirt King",
+  "server": "839",
+  "alliance": "NFNC",
+  "score": 2644482,
+  "frame": "cw_15.png"
+ },
+ {
+  "rank": 98,
+  "name": "S E M P A K",
+  "server": "837",
+  "alliance": "L0LZ",
+  "score": 2642252,
+  "frame": "cw_15.png"
+ },
+ {
+  "rank": 99,
+  "name": "Zamudio831",
+  "server": "839",
+  "alliance": "UDA",
+  "score": 2642065,
+  "frame": "cw_15.png"
+ },
+ {
+  "rank": 100,
+  "name": "bochil",
+  "server": "837",
+  "alliance": "d00m",
+  "score": 2633652,
+  "frame": "manual"
+ }
+]
