@@ -210,7 +210,10 @@ const ALLIANCE_NAME_ALIASES: Record<string, string> = {
   warriorking: "warriorking",
   zoxanxx: "zoxanxx",
   sassy: "sassy",
+  sssy: "sassy",
   sassyzzz: "sassy",
+  magic: "magic",
+  mgic: "magic",
 };
 
 export function canonicalMemberKey(name: string): string {

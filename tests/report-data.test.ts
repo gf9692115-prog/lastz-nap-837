@@ -31,12 +31,14 @@ describe("report-data", () => {
     expect(stats[stats.length - 1]?.isWeekTotal).toBe(true);
     expect(stats[stats.length - 1]?.total).toBeGreaterThan(0);
 
-    // Verify Week 1, Week 2, Week 3 are all preserved and member history matches across weeks
-    expect(data.weeks.map((w) => w.id)).toEqual(["week1", "week2", "week3"]);
+    // Verify Week 1..4 are all preserved and member history matches across weeks
+    expect(data.weeks.map((w) => w.id)).toEqual(["week1", "week2", "week3", "week4"]);
     expect(canonicalMemberKey("S E M P A K")).toBe(canonicalMemberKey("SEMPAK"));
     expect(canonicalMemberKey("Ch£f")).toBe(canonicalMemberKey("Chff"));
+    expect(canonicalMemberKey("MΔGIC")).toBe(canonicalMemberKey("MAGIC"));
+    expect(canonicalMemberKey("SΛSSY")).toBe(canonicalMemberKey("SASSY"));
     const hist = getMemberHistory(data, "issahall09");
-    expect(hist).toHaveLength(3);
+    expect(hist).toHaveLength(4);
     expect(hist.every((h) => h.rank === 1 && (h.total ?? 0) > 0)).toBe(true);
   });
 });

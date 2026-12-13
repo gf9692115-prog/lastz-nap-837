@@ -325,7 +325,7 @@ export function AllianceWarView() {
                 </div>
 
                 {/* Prominent Past Weeks Archive Switcher Cards */}
-                <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
                   {archiveSummary.map((wk) => {
                     const active = wk.idx === weekIdx;
                     const isLatest = wk.idx === latestIdx;
