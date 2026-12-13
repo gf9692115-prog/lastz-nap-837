@@ -552,7 +552,11 @@ export function BaseFinderView() {
                 </div>
 
                 {/* Server Selector Cards */}
-                <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                <div
+                  className={`mt-6 grid grid-cols-1 gap-2.5 ${
+                    manifest.servers.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3"
+                  }`}
+                >
                   {manifest.servers.map((srv) => {
                     const active = dataSource === "snapshot" && selectedServer === srv.serverId;
                     return (
