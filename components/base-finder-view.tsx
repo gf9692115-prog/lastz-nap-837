@@ -295,7 +295,7 @@ export function BaseFinderView() {
       setConnected(false);
       setConnError(
         err instanceof Error
-          ? `${err.message} (Make sure 启动网页实时找人服务.bat is running)`
+          ? `${err.message} (Make sure start_live_companion.bat is running)`
           : "Connection failed",
       );
     } finally {
@@ -626,7 +626,7 @@ export function BaseFinderView() {
                     </span>
                   </div>
                   <p className="mt-1 text-[12px] text-zinc-400">
-                    Run <code className="text-acid-300">启动网页实时找人服务.bat</code> on your PC
+                    Run <code className="text-acid-300">start_live_companion.bat</code> on your PC
                     (or expose it via <code className="text-acid-300">cloudflared tunnel</code>) and
                     paste the URL + Access Token below to hunt relocated bases live.
                   </p>
