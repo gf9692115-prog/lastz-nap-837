@@ -1,0 +1,65 @@
+{
+  "generated": "2026-12-13 04:29 UTC",
+  "servers": [
+    {
+      "serverId": 838,
+      "label": "Server 838",
+      "file": "s838.json",
+      "hqCount": 4292,
+      "allianceCount": 147,
+      "topAlliances": [
+        "olok",
+        "k707",
+        "YAH7",
+        "KoR7",
+        "SKTZ",
+        "KO88",
+        "COCO",
+        "VNNa"
+      ],
+      "capturedAt": 1797065666,
+      "capturedLabel": "2026-12-12 08:54 UTC",
+      "sizeKB": 586.3
+    },
+    {
+      "serverId": 792,
+      "label": "Server 792",
+      "file": "s792.json",
+      "hqCount": 3687,
+      "allianceCount": 108,
+      "topAlliances": [
+        "Wns",
+        "HANK",
+        "Mofu",
+        "EGH",
+        "TK96",
+        "NoA",
+        "kinG",
+        "ThL"
+      ],
+      "capturedAt": 1796956799,
+      "capturedLabel": "2026-12-11 02:39 UTC",
+      "sizeKB": 501.7
+    },
+    {
+      "serverId": 791,
+      "label": "Server 791",
+      "file": "s791.json",
+      "hqCount": 3462,
+      "allianceCount": 126,
+      "topAlliances": [
+        "ARcs",
+        "SPON",
+        "REOK",
+        "DRAS",
+        "PHOW",
+        "VAX",
+        "xLSx",
+        "ANF"
+      ],
+      "capturedAt": 1796937369,
+      "capturedLabel": "2026-12-10 21:16 UTC",
+      "sizeKB": 470.5
+    }
+  ]
+}

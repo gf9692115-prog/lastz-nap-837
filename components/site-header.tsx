@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, BarChart3, Crown, ShieldAlert } from "lucide-react";
+import { ArrowUpRight, BarChart3, Crosshair, Crown, ShieldAlert } from "lucide-react";
 
 import { LogoMark } from "./logo";
 
@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { href: "/", label: "NAP Violations", shortLabel: "NAP", icon: ShieldAlert },
   { href: "/capital-war/", label: "Capital War", shortLabel: "Capital War", icon: Crown },
   { href: "/alliance-war/", label: "Alliance War", shortLabel: "Alliance War", icon: BarChart3 },
+  { href: "/base-finder/", label: "Base Finder", shortLabel: "Bases", icon: Crosshair },
 ] as const;
 
 function isActivePath(pathname: string, href: string): boolean {
