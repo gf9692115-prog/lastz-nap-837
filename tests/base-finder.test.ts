@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildBasesCsv,
   classifyShield,
+  formatRelativeAge,
   getBaseSnapshotsManifest,
   searchAndFilterBases,
   type BaseRecord,
@@ -101,5 +102,11 @@ describe("base-finder", () => {
     const csv = buildBasesCsv(res, 837, now);
     expect(csv).toContain("Server,X,Y,Player,Alliance,HQ Level,Shield Status,Owner UID,Last Seen (UTC)");
     expect(csv).toContain("837,510,520,Rain357,L0LZ,30,No Shield,10001");
+  });
+
+  it("classifies snapshot freshness accurately", () => {
+    expect(formatRelativeAge(now - 1800, now)).toEqual({ label: "30m ago", level: "fresh" });
+    expect(formatRelativeAge(now - 20 * 3600, now)).toEqual({ label: "20h 0m ago", level: "aging" });
+    expect(formatRelativeAge(now - 50 * 3600, now)).toEqual({ label: "2d 2h ago", level: "stale" });
   });
 });

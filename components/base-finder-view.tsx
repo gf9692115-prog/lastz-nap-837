@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  Activity,
+  ArrowRight,
   Check,
+  Clock,
   Copy,
   Crosshair,
   Database,
@@ -16,6 +19,7 @@ import {
   Shield,
   ShieldOff,
   Square,
+  TrendingUp,
   Unplug,
   Wifi,
   WifiOff,
@@ -24,6 +28,7 @@ import {
 import {
   buildBasesCsv,
   classifyShield,
+  formatRelativeAge,
   formatUtcShort,
   getBaseSnapshotsManifest,
   searchAndFilterBases,
@@ -80,6 +85,7 @@ export function BaseFinderView() {
   const [pageSize, setPageSize] = useState<number>(100);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [copiedKey, setCopiedKey] = useState<string>("");
+  const [showChanges, setShowChanges] = useState<boolean>(false);
   const [nowSec, setNowSec] = useState<number>(() => Math.floor(Date.now() / 1000));
 
   // Hybrid Live Companion state
@@ -452,6 +458,10 @@ export function BaseFinderView() {
   };
 
   const totalSnapshotHqs = manifest.servers.reduce((acc, s) => acc + s.hqCount, 0);
+  const activeFreshness = formatRelativeAge(activeCapturedAt, nowSec);
+  const activeDelta = activeSnapshot?.delta ?? null;
+  const recentMoves = activeSnapshot?.recentMoves ?? [];
+  const recentLevelUps = activeSnapshot?.recentLevelUps ?? [];
   const huntPct =
     huntStatus && huntStatus.total > 0
       ? Math.min(100, Math.round((huntStatus.done / huntStatus.total) * 100))
@@ -492,8 +502,21 @@ export function BaseFinderView() {
                       </>
                     )}
                   </span>
-                  <span className="ml-auto hidden font-mono text-[9px] uppercase tracking-[0.18em] text-[#9c6a62] sm:inline">
-                    Snapshot Updated: {manifest.generated}
+                  <span className="ml-auto inline-flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ash">
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        activeFreshness.level === "fresh"
+                          ? "bg-emerald-400"
+                          : activeFreshness.level === "aging"
+                            ? "bg-acid"
+                            : "bg-rose-400"
+                      }`}
+                    />
+                    <Clock className="h-3 w-3 text-ash" />
+                    <span>
+                      {manifest.scheduleLabel ?? "Daily auto-sync at 08:00 & 20:00"} · Synced{" "}
+                      {activeFreshness.label}
+                    </span>
                   </span>
                 </div>
 
@@ -600,6 +623,15 @@ export function BaseFinderView() {
                         </div>
                         <div className="mt-1 truncate font-mono text-[9.5px] text-ash">
                           Top: {srv.topAlliances.slice(0, 5).join(" · ")}
+                        </div>
+                        <div className="mt-1 flex items-center justify-between gap-2 font-mono text-[9.5px] text-zinc-500">
+                          <span>Captured {formatRelativeAge(srv.capturedAt, nowSec).label}</span>
+                          {srv.delta ? (
+                            <span className="text-acid-300/90">
+                              +{srv.delta.newCount} new · {srv.delta.movedCount} moved ·{" "}
+                              {srv.delta.leveledCount} lv+
+                            </span>
+                          ) : null}
                         </div>
                       </button>
                     );
@@ -944,6 +976,110 @@ export function BaseFinderView() {
               <div className="font-mono text-[10px] text-ash">Lv 30+: {summary.lv30}</div>
             </div>
           </section>
+
+          {/* Latest Scan Delta Drawer (Relocations & Level-Ups) */}
+          {dataSource === "snapshot" && activeDelta && (recentMoves.length > 0 || recentLevelUps.length > 0) && (
+            <section className="mt-5 border border-line-strong bg-[#120b0a]/90 p-3.5 sm:p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                  <Activity className="h-4 w-4 text-acid-300" />
+                  <span className="font-display text-[13px] font-bold uppercase tracking-[0.1em] text-bone">
+                    Server {selectedServer} Latest Scan Delta
+                  </span>
+                  <span className="rounded-sm border border-emerald-500/40 bg-emerald-950/30 px-2 py-0.5 text-emerald-300">
+                    +{activeDelta.newCount} New
+                  </span>
+                  <span className="rounded-sm border border-acid/40 bg-acid/10 px-2 py-0.5 text-acid-300">
+                    {activeDelta.movedCount} Relocated
+                  </span>
+                  <span className="rounded-sm border border-sky-500/40 bg-sky-950/30 px-2 py-0.5 text-sky-300">
+                    {activeDelta.leveledCount} Level-Ups
+                  </span>
+                  <span className="text-[10px] text-ash">
+                    vs {formatUtcShort(activeDelta.prevCapturedAt)} UTC
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowChanges((v) => !v)}
+                  className="rounded-sm border border-line-strong px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-acid-300 hover:border-acid"
+                >
+                  {showChanges ? "Hide Details" : "Inspect Moves & Upgrades"}
+                </button>
+              </div>
+
+              {showChanges && (
+                <div className="mt-3 grid grid-cols-1 gap-3 border-t border-line pt-3 lg:grid-cols-2">
+                  <div>
+                    <div className="mb-2 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-acid-300">
+                      <MapPin className="h-3.5 w-3.5" />
+                      Top Relocated Bases ({recentMoves.length})
+                    </div>
+                    <div className="max-h-60 overflow-y-auto border border-line bg-black/35">
+                      <table className="w-full text-left font-mono text-[11px]">
+                        <tbody className="divide-y divide-line">
+                          {recentMoves.map((m, idx) => (
+                            <tr key={`${m.n}-${m.tx}-${m.ty}-${idx}`} className="hover:bg-white/[0.03]">
+                              <td className="px-2.5 py-1.5 font-sans font-medium text-bone">
+                                {m.n || "—"} {m.a ? <span className="font-mono text-[10px] text-ash">[{m.a}]</span> : null}
+                              </td>
+                              <td className="px-2 py-1.5 text-ash">Lv.{m.l}</td>
+                              <td className="whitespace-nowrap px-2.5 py-1.5 text-right">
+                                <span className="text-zinc-500">
+                                  {m.fx}:{m.fy}
+                                </span>
+                                <ArrowRight className="mx-1 inline h-3 w-3 text-acid" />
+                                <button
+                                  type="button"
+                                  onClick={() => void copyCoords(m.tx, m.ty, `mv-${idx}`)}
+                                  className="text-acid-300 hover:text-bone"
+                                >
+                                  {m.tx}:{m.ty}
+                                  {copiedKey === `mv-${idx}` ? " ✓" : ""}
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div>
+                    <div className="mb-2 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-sky-300">
+                      <TrendingUp className="h-3.5 w-3.5" />
+                      Recent HQ Level-Ups ({recentLevelUps.length})
+                    </div>
+                    <div className="max-h-60 overflow-y-auto border border-line bg-black/35">
+                      <table className="w-full text-left font-mono text-[11px]">
+                        <tbody className="divide-y divide-line">
+                          {recentLevelUps.map((u, idx) => (
+                            <tr key={`${u.n}-${u.x}-${u.y}-${idx}`} className="hover:bg-white/[0.03]">
+                              <td className="px-2.5 py-1.5 font-sans font-medium text-bone">
+                                {u.n || "—"} {u.a ? <span className="font-mono text-[10px] text-ash">[{u.a}]</span> : null}
+                              </td>
+                              <td className="px-2 py-1.5 text-sky-300">
+                                Lv.{u.fromLv} → Lv.{u.toLv}
+                              </td>
+                              <td className="whitespace-nowrap px-2.5 py-1.5 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() => void copyCoords(u.x, u.y, `lv-${idx}`)}
+                                  className="text-acid-300 hover:text-bone"
+                                >
+                                  {u.x}:{u.y}
+                                  {copiedKey === `lv-${idx}` ? " ✓" : ""}
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
 
           {/* Search, Filters & Tactical Workspace */}
           <section className="mt-7">

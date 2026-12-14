@@ -13,6 +13,33 @@ export interface BaseRecord {
   s: number; // lastSeen (unix seconds)
 }
 
+export interface BaseDeltaSummary {
+  prevCapturedAt: number;
+  newCount: number;
+  movedCount: number;
+  leveledCount: number;
+  goneCount: number;
+}
+
+export interface BaseMoveEvent {
+  n: string;
+  a: string;
+  l: number;
+  fx: number;
+  fy: number;
+  tx: number;
+  ty: number;
+}
+
+export interface BaseLevelEvent {
+  n: string;
+  a: string;
+  fromLv: number;
+  toLv: number;
+  x: number;
+  y: number;
+}
+
 export interface BaseSnapshotMeta {
   serverId: number;
   label: string;
@@ -23,10 +50,13 @@ export interface BaseSnapshotMeta {
   capturedAt: number;
   capturedLabel: string;
   sizeKB: number;
+  delta?: BaseDeltaSummary;
 }
 
 export interface BaseSnapshotsManifest {
   generated: string;
+  generatedAt?: number;
+  scheduleLabel?: string;
   servers: BaseSnapshotMeta[];
 }
 
@@ -36,6 +66,9 @@ export interface BaseSnapshotPayload {
   capturedLabel: string;
   hqCount: number;
   items: BaseRecord[];
+  delta?: BaseDeltaSummary;
+  recentMoves?: BaseMoveEvent[];
+  recentLevelUps?: BaseLevelEvent[];
 }
 
 export type BaseFilterKind =
@@ -293,6 +326,25 @@ export function formatUtcShort(unixSec: number): string {
   const d = new Date(unixSec * 1000);
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+}
+
+export interface FreshnessInfo {
+  label: string;
+  level: "fresh" | "aging" | "stale";
+}
+
+export function formatRelativeAge(unixSec: number, nowSec: number): FreshnessInfo {
+  if (!unixSec || unixSec <= 0) return { label: "Unknown", level: "stale" };
+  const diff = Math.max(0, nowSec - unixSec);
+  const mins = Math.floor(diff / 60);
+  const hrs = Math.floor(diff / 3600);
+  const days = Math.floor(hrs / 24);
+  const level: FreshnessInfo["level"] =
+    hrs < 14 ? "fresh" : hrs < 36 ? "aging" : "stale";
+  if (mins < 2) return { label: "Just now", level };
+  if (mins < 60) return { label: `${mins}m ago`, level };
+  if (hrs < 48) return { label: `${hrs}h ${mins % 60}m ago`, level };
+  return { label: `${days}d ${hrs % 24}h ago`, level };
 }
 
 export function buildBasesCsv(
