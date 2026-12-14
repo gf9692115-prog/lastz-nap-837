@@ -1,47 +1,61 @@
 {
-  "generated": "2026-12-14 09:36 UTC",
-  "generatedAt": 1797240990,
+  "generated": "2026-12-14 11:45 UTC",
+  "generatedAt": 1797248737,
   "scheduleLabel": "Daily auto-sync at 08:00 & 20:00",
   "servers": [
     {
       "serverId": 837,
       "label": "Server 837",
       "file": "s837.json",
-      "hqCount": 3712,
+      "hqCount": 3818,
       "allianceCount": 130,
       "topAlliances": [
+        "d00m",
+        "F5R",
+        "L0LZ",
         "REcH",
         "H0ST",
-        "DZNE",
-        "F5R",
         "M4G3",
-        "L0LZ",
-        "VOiD",
-        "RECH"
+        "837F",
+        "DZNE"
       ],
-      "capturedAt": 1797137311,
-      "capturedLabel": "2026-12-13 04:48 UTC",
-      "sizeKB": 506.0
+      "capturedAt": 1797248359,
+      "capturedLabel": "2026-12-14 11:39 UTC",
+      "sizeKB": 525.6,
+      "delta": {
+        "prevCapturedAt": 1797137311,
+        "newCount": 106,
+        "movedCount": 251,
+        "leveledCount": 91,
+        "goneCount": 0
+      }
     },
     {
       "serverId": 838,
       "label": "Server 838",
       "file": "s838.json",
-      "hqCount": 4292,
+      "hqCount": 4449,
       "allianceCount": 147,
       "topAlliances": [
-        "olok",
         "k707",
-        "YAH7",
-        "KoR7",
         "SKTZ",
-        "KO88",
-        "COCO",
-        "VNNa"
+        "YAH7",
+        "NKC",
+        "VN88",
+        "VNNa",
+        "olok",
+        "KoR7"
       ],
-      "capturedAt": 1797065666,
-      "capturedLabel": "2026-12-12 08:54 UTC",
-      "sizeKB": 586.3
+      "capturedAt": 1797248732,
+      "capturedLabel": "2026-12-14 11:45 UTC",
+      "sizeKB": 612.9,
+      "delta": {
+        "prevCapturedAt": 1797065666,
+        "newCount": 157,
+        "movedCount": 926,
+        "leveledCount": 196,
+        "goneCount": 0
+      }
     }
   ]
 }
