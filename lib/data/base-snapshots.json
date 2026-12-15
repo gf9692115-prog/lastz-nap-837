@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-14 11:45 UTC",
-  "generatedAt": 1797248737,
+  "generated": "2026-12-15 01:20 UTC",
+  "generatedAt": 1797297611,
   "scheduleLabel": "Daily auto-sync at 08:00 & 20:00",
   "servers": [
     {
@@ -29,6 +29,26 @@
         "leveledCount": 91,
         "goneCount": 0
       }
+    },
+    {
+      "serverId": 804,
+      "label": "Server 804",
+      "file": "s804.json",
+      "hqCount": 3909,
+      "allianceCount": 110,
+      "topAlliances": [
+        "BAMF",
+        "FiTE",
+        "SEPH",
+        "HRre",
+        "gone",
+        "wwhe",
+        "LOOD",
+        "wwhh"
+      ],
+      "capturedAt": 1797297371,
+      "capturedLabel": "2026-12-15 01:16 UTC",
+      "sizeKB": 533.1
     },
     {
       "serverId": 838,
