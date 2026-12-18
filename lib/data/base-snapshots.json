@@ -1,14 +1,14 @@
 {
-  "generated": "2026-12-17 02:15 UTC",
-  "generatedAt": 1797473720,
+  "generated": "2026-12-18 00:04 UTC",
+  "generatedAt": 1797552263,
   "scheduleLabel": "Daily auto-sync at 08:00 & 20:00",
   "servers": [
     {
       "serverId": 837,
       "label": "Server 837",
       "file": "s837.json",
-      "hqCount": 3887,
-      "allianceCount": 132,
+      "hqCount": 3907,
+      "allianceCount": 133,
       "topAlliances": [
         "F5R",
         "zbk",
@@ -16,17 +16,17 @@
         "d00m",
         "RECH",
         "H0ST",
-        "L0LZ",
-        "837F"
+        "837F",
+        "L0LZ"
       ],
-      "capturedAt": 1797385077,
-      "capturedLabel": "2026-12-16 01:37 UTC",
-      "sizeKB": 535.4,
+      "capturedAt": 1797552226,
+      "capturedLabel": "2026-12-18 00:03 UTC",
+      "sizeKB": 536.7,
       "delta": {
-        "prevCapturedAt": 1797248359,
-        "newCount": 69,
-        "movedCount": 584,
-        "leveledCount": 239,
+        "prevCapturedAt": 1797385077,
+        "newCount": 20,
+        "movedCount": 48,
+        "leveledCount": 11,
         "goneCount": 0
       }
     },
