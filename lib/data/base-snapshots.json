@@ -1,34 +1,54 @@
 {
-  "generated": "2026-12-18 07:58 UTC",
-  "generatedAt": 1797580690,
+  "generated": "2026-12-19 12:13 UTC",
+  "generatedAt": 1797682418,
   "scheduleLabel": "Daily auto-sync at 08:00 & 20:00",
   "servers": [
     {
       "serverId": 837,
       "label": "Server 837",
       "file": "s837.json",
-      "hqCount": 3952,
-      "allianceCount": 133,
+      "hqCount": 3668,
+      "allianceCount": 131,
       "topAlliances": [
-        "F5R",
-        "zbk",
-        "REcH",
-        "H0ST",
         "d00m",
         "RECH",
+        "REcH",
         "L0LZ",
+        "F5R",
+        "M4G3",
+        "DZNE",
         "W01"
       ],
-      "capturedAt": 1797579637,
-      "capturedLabel": "2026-12-18 07:40 UTC",
-      "sizeKB": 544.3,
+      "capturedAt": 1797591208,
+      "capturedLabel": "2026-12-18 10:53 UTC",
+      "sizeKB": 503.9,
       "delta": {
-        "prevCapturedAt": 1797553231,
-        "newCount": 28,
-        "movedCount": 198,
-        "leveledCount": 55,
-        "goneCount": 0
+        "prevCapturedAt": 1797579637,
+        "newCount": 6,
+        "movedCount": 58,
+        "leveledCount": 14,
+        "goneCount": 290
       }
+    },
+    {
+      "serverId": 732,
+      "label": "Server 732",
+      "file": "s732.json",
+      "hqCount": 3133,
+      "allianceCount": 156,
+      "topAlliances": [
+        "shx2",
+        "DaW",
+        "MsRo",
+        "gtz",
+        "TASC",
+        "Zmy",
+        "wjka",
+        "TXC7"
+      ],
+      "capturedAt": 1797601144,
+      "capturedLabel": "2026-12-18 13:39 UTC",
+      "sizeKB": 423.2
     },
     {
       "serverId": 804,
