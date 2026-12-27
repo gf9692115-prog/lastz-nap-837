@@ -1,6 +1,7 @@
 import allianceWeeksRaw from "./data/alliance-weeks.json";
 import capitalWarPrevRaw from "./data/capital-war-prev.json";
 import capitalWarRaw from "./data/capital-war.json";
+import capitalWarRoundsRaw from "./data/capital-war-rounds.json";
 
 export interface CapitalWarRow {
   rank: number;
@@ -9,6 +10,21 @@ export interface CapitalWarRow {
   alliance: string;
   score: number;
   frame?: string;
+}
+
+export interface CapitalWarRound {
+  id: string;
+  label: string;
+  date: string;
+  opponent: string;
+  outcome: string;
+  rows: CapitalWarRow[];
+}
+
+export interface CapitalWarRoundsPayload {
+  generated: string;
+  focusServer: string;
+  rounds: CapitalWarRound[];
 }
 
 export interface CapitalWarComparison {
@@ -68,11 +84,31 @@ function normName(name: string): string {
   return name.normalize("NFKC").trim().replace(/\s+/g, "").toLowerCase();
 }
 
-export function getCapitalWarData(focusServer = "837") {
-  const rows: CapitalWarRow[] = (capitalWarRaw as CapitalWarRow[])
+export function getCapitalWarRounds(): CapitalWarRoundsPayload {
+  return capitalWarRoundsRaw as CapitalWarRoundsPayload;
+}
+
+export function getCapitalWarData(focusServer = "837", roundId?: string) {
+  const payload = getCapitalWarRounds();
+  const rounds = payload.rounds;
+  const idx = roundId
+    ? Math.max(0, rounds.findIndex((r) => r.id === roundId))
+    : Math.max(0, rounds.length - 1);
+  const currentRound = rounds[idx];
+  const prevRound = idx > 0 ? rounds[idx - 1] : undefined;
+
+  const rows: CapitalWarRow[] = (
+    currentRound ? currentRound.rows : (capitalWarRaw as CapitalWarRow[])
+  )
     .slice()
     .sort((a, b) => a.rank - b.rank);
-  const prevRows: CapitalWarRow[] = (capitalWarPrevRaw as CapitalWarRow[])
+  const prevRows: CapitalWarRow[] = (
+    prevRound
+      ? prevRound.rows
+      : roundId
+        ? []
+        : (capitalWarPrevRaw as CapitalWarRow[])
+  )
     .slice()
     .sort((a, b) => a.rank - b.rank);
 
@@ -124,9 +160,17 @@ export function getCapitalWarData(focusServer = "837") {
   comparisons.sort((a, b) => b.deltaScore - a.deltaScore);
 
   const servers = Array.from(new Set(rows.map((r) => r.server))).sort();
+  const opponentServer =
+    currentRound?.opponent ??
+    servers.find((s) => s !== focusServer) ??
+    "Opponent";
 
   return {
     focusServer,
+    opponentServer,
+    currentRound,
+    prevRound,
+    rounds,
     servers,
     rows,
     focusRows,
